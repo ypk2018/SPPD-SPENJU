@@ -135,7 +135,10 @@ export const DataUploadModal: React.FC<Props> = ({
       biayaLainnya: biayaLainnya,
       keteranganBiayaLainnya: getVal('ket_lain', 'keterangan') || '',
       bendaharaNama: 'Ruth Ohee, S.E.',
-      bendaharaNip: '19820715 200801 2 011'
+      bendaharaNip: '19820715 200801 2 011',
+      pejabatTujuanNama: getVal('pejabat_tujuan', 'nama_pejabat_tujuan', 'pejabat_instansi_tujuan', 'pejabattujuan') || '',
+      pejabatTujuanNip: getVal('nip_pejabat_tujuan', 'nip_tujuan', 'nippejabattujuan') || '',
+      pejabatTujuanJabatan: getVal('jabatan_pejabat_tujuan', 'jabatan_tujuan') || 'Kepala Instansi / Pejabat Yang Dituju'
     };
   };
 

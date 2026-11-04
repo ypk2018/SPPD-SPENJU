@@ -16,7 +16,7 @@ export const SuratPerjalananDinasBelakang: React.FC<Props> = ({ data, paperSize 
     >
       
       <div className="flex justify-between items-center mb-2.5 pb-1 border-b border-gray-400">
-        <span className="font-bold text-[9.5pt] uppercase">Lembar II : SPPD (Halaman Belakang)</span>
+        <span className="font-bold text-[9.5pt] uppercase">Lembar II</span>
         <span className="text-[8.5pt] italic">Lampiran SPPD No: {data.nomorSurat}</span>
       </div>
 
@@ -96,12 +96,18 @@ export const SuratPerjalananDinasBelakang: React.FC<Props> = ({ data, paperSize 
                 </div>
 
                 <div className="text-center mt-1">
-                  <p className="text-[8pt]">Kepala Instansi / Pejabat Yang Dituju</p>
+                  <p className="text-[8pt]">{data.pejabatTujuanJabatan || 'Kepala Instansi / Pejabat Yang Dituju'}</p>
                   <div className="h-12 flex items-center justify-center text-[8pt] text-gray-300 italic print:text-transparent">
                     (Tanda Tangan & Cap Instansi Tujuan)
                   </div>
-                  <p className="font-bold underline text-[9pt]">......................................................</p>
-                  <p className="text-[8pt]">NIP. ...............................................</p>
+                  <p className="font-bold underline text-[9pt]">
+                    {data.pejabatTujuanNama || '......................................................'}
+                  </p>
+                  <p className="text-[8pt]">
+                    {data.pejabatTujuanNip
+                      ? (data.pejabatTujuanNip.startsWith('NIP') ? data.pejabatTujuanNip : `NIP. ${data.pejabatTujuanNip}`)
+                      : 'NIP. ...............................................'}
+                  </p>
                 </div>
               </div>
             </td>
@@ -133,12 +139,18 @@ export const SuratPerjalananDinasBelakang: React.FC<Props> = ({ data, paperSize 
                 </div>
 
                 <div className="text-center mt-1">
-                  <p className="text-[8pt]">Kepala Instansi / Pejabat Yang Dituju</p>
+                  <p className="text-[8pt]">{data.pejabatTujuanJabatan || 'Kepala Instansi / Pejabat Yang Dituju'}</p>
                   <div className="h-12 flex items-center justify-center text-[8pt] text-gray-300 italic print:text-transparent">
                     (Tanda Tangan & Cap)
                   </div>
-                  <p className="font-bold underline text-[9pt]">......................................................</p>
-                  <p className="text-[8pt]">NIP. ...............................................</p>
+                  <p className="font-bold underline text-[9pt]">
+                    {data.pejabatTujuanNama || '......................................................'}
+                  </p>
+                  <p className="text-[8pt]">
+                    {data.pejabatTujuanNip
+                      ? (data.pejabatTujuanNip.startsWith('NIP') ? data.pejabatTujuanNip : `NIP. ${data.pejabatTujuanNip}`)
+                      : 'NIP. ...............................................'}
+                  </p>
                 </div>
               </div>
             </td>

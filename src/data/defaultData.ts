@@ -80,6 +80,10 @@ export const initialSppdRecords: SppdData[] = [
     bendaharaNama: 'Ruth Ohee, S.E.',
     bendaharaNip: '19820715 200801 2 011',
 
+    pejabatTujuanNama: 'Eqberth C. Kopeuw, S.Pd., M.Pd.',
+    pejabatTujuanNip: '19740510 199903 1 007',
+    pejabatTujuanJabatan: 'Kepala Dinas Pendidikan Kab. Jayapura',
+
     logoPemda: LOGO_PEMDA_JAYAPURA,
     logoSekolah: LOGO_SEKOLAH_SMPN7
   },
@@ -114,6 +118,10 @@ export const initialSppdRecords: SppdData[] = [
     
     bendaharaNama: 'Ruth Ohee, S.E.',
     bendaharaNip: '19820715 200801 2 011',
+
+    pejabatTujuanNama: '',
+    pejabatTujuanNip: '',
+    pejabatTujuanJabatan: 'Kepala Instansi / Pejabat Yang Dituju',
 
     logoPemda: LOGO_PEMDA_JAYAPURA,
     logoSekolah: LOGO_SEKOLAH_SMPN7

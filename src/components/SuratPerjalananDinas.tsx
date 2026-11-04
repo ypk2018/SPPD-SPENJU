@@ -116,8 +116,8 @@ export const SuratPerjalananDinas: React.FC<Props> = ({ data, paperSize = 'F4' }
       <div className="flex justify-end mt-4 print:mt-3 avoid-page-break print-break-inside-avoid">
         <div className="text-left w-72 text-[9.5pt]">
           <p>Dikeluarkan di : Sentani</p>
-          <p className="mb-1.5">Pada Tanggal : {formatDate(data.tanggalSurat)}</p>
-          <p className="font-bold">{data.pemberiPerintahJabatan},</p>
+          <p className="mb-1.5 underline underline-offset-2">Pada Tanggal : {formatDate(data.tanggalSurat)}</p>
+          <p className="font-normal">{data.pemberiPerintahJabatan},</p>
           <div className="h-16 flex items-center justify-center text-xs text-gray-300 italic print:text-transparent">
             (Tanda Tangan & Cap Dinas)
           </div>

@@ -38,6 +38,11 @@ export interface SppdData {
   bendaharaNama?: string;
   bendaharaNip?: string;
   
+  // Kepala Instansi / Pejabat Yang Dituju (SPPD Lembar II Belakang)
+  pejabatTujuanNama?: string;
+  pejabatTujuanNip?: string;
+  pejabatTujuanJabatan?: string;
+
   // Logo Kop Surat (Base64 atau URL)
   logoPemda?: string;
   logoSekolah?: string;

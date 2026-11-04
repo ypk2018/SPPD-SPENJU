@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi SPPD & SPT Dinas - SMP Negeri 7 Sentani</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Tinos"', 'Georgia', 'serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Styling Cetak Presisi F4 / Legal */
+    @page {
+      size: 215mm 330mm; /* Standar Kertas F4 / Folio Indonesia */
+      margin: 12mm 15mm 12mm 15mm;
+    }
+    
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .document-page {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .document-page:last-child {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- NAVBAR ATAS (NO PRINT) -->
+  <header class="no-print bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-md sticky top-0 z-40 border-b border-blue-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center shadow text-blue-950 font-black text-lg">
+          <i class="fa-solid fa-file-signature"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-wide flex items-center gap-2">
+            E-SPPD & SPT DINAS
+            <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-blue-700/80 text-blue-100 border border-blue-500/50">Apps Script</span>
+          </h1>
+          <p class="text-xs text-blue-200">SMP Negeri 7 Sentani &bull; Terhubung ke Google Sheets</p>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Header -->
+      <div class="flex items-center flex-wrap gap-2 text-xs">
+        <button onclick="createNewRecord()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-plus"></i> Buat SPPD Baru
+        </button>
+        <button onclick="saveCurrentRecord()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Sheets
+        </button>
+        <button onclick="printCurrentView()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-print"></i> Cetak Dokumen
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- PANEL KIRI: FORMULIR INPUT & PILIH SPPD (NO PRINT) -->
+    <section class="no-print lg:col-span-5 space-y-4">
+      
+      <!-- DAFTAR RECORD DARI GOOGLE SHEETS -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <label class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-database text-blue-600"></i> Data Tersimpan di Sheet
+          </label>
+          <button onclick="fetchSppdList()" title="Segarkan Data" class="text-xs text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1">
+            <i class="fa-solid fa-rotate text-[11px]"></i> Refresh
+          </button>
+        </div>
+        <div class="flex gap-2">
+          <select id="select-sppd-record" onchange="onSelectRecord(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none">
+            <option value="">Memuat data...</option>
+          </select>
+          <button onclick="deleteCurrentRecord()" title="Hapus SPPD Aktif" class="px-3 py-2 text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 rounded-xl transition">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB PILIH DOKUMEN PREVIEW -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-2 flex flex-wrap gap-1">
+        <button onclick="switchTab('all')" id="tab-btn-all" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-blue-600 text-white transition text-center">
+          <i class="fa-solid fa-layer-group mr-1"></i> Semua (1-4)
+        </button>
+        <button onclick="switchTab('spt')" id="tab-btn-spt" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition text-center">
+          SPT
+        </button>
+        <button onclick="switchTab('sppd1')" id="tab-btn-sppd1" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition text-center">
+          SPPD I
+        </button>
+        <button onclick="switchTab('sppd2')" id="tab-btn-sppd2" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition text-center">
+          SPPD II
+        </button>
+        <button onclick="switchTab('rincian')" id="tab-btn-rincian" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition text-center">
+          Kuitansi
+        </button>
+      </div>
+
+      <!-- FORMULIR INPUT LENGKAP DENGAN ACCORDION -->
+      <form id="sppd-form" onsubmit="event.preventDefault(); saveCurrentRecord();" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4 max-h-[calc(100vh-280px)] overflow-y-auto">
+        
+        <!-- Accordion 1: Data Surat & Dasar -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-50 px-3.5 py-2.5 font-bold text-xs text-slate-800 flex items-center justify-between cursor-pointer" onclick="toggleAccordion('sec-surat')">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-file-lines text-blue-600"></i> 1. Nomor Surat & Pembiayaan</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-[10px]" id="icon-sec-surat"></i>
+          </div>
+          <div id="sec-surat" class="p-3.5 space-y-2.5 text-xs">
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Nomor Surat SPT & SPPD:</label>
+              <input type="text" id="nomorSurat" class="w-full border border-slate-200 rounded-lg p-2 font-mono" placeholder="094/045/SMPN7/2026">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Tanggal Surat:</label>
+                <input type="date" id="tanggalSurat" class="w-full border border-slate-200 rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Beban Anggaran:</label>
+                <input type="text" id="bebanAnggaran" class="w-full border border-slate-200 rounded-lg p-2" placeholder="DPA BOS Reguler">
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Kode Akun / Mata Anggaran:</label>
+              <input type="text" id="mataAnggaran" class="w-full border border-slate-200 rounded-lg p-2 font-mono" placeholder="5.1.02.04.01.0001">
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordion 2: Pegawai Yang Melaksanakan Tugas -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-50 px-3.5 py-2.5 font-bold text-xs text-slate-800 flex items-center justify-between cursor-pointer" onclick="toggleAccordion('sec-pegawai')">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-user-tie text-blue-600"></i> 2. Pegawai Yang Ditugaskan</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-[10px]" id="icon-sec-pegawai"></i>
+          </div>
+          <div id="sec-pegawai" class="p-3.5 space-y-2.5 text-xs">
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Nama Lengkap & Gelar:</label>
+              <input type="text" id="pegawaiNama" class="w-full border border-slate-200 rounded-lg p-2 font-semibold" placeholder="Maikel Wally, S.Pd., Gr.">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">NIP (Kosongkan bila non-PNS):</label>
+                <input type="text" id="pegawaiNip" class="w-full border border-slate-200 rounded-lg p-2 font-mono" placeholder="19880521 201104 1 002">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Pangkat / Golongan:</label>
+                <input type="text" id="pegawaiPangkatGolongan" class="w-full border border-slate-200 rounded-lg p-2" placeholder="Penata Muda Tk. I / III/b">
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Jabatan:</label>
+              <input type="text" id="pegawaiJabatan" class="w-full border border-slate-200 rounded-lg p-2" placeholder="Guru Ahli Pertama / Operator Dapodik">
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordion 3: Maksud, Tujuan & Waktu -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-50 px-3.5 py-2.5 font-bold text-xs text-slate-800 flex items-center justify-between cursor-pointer" onclick="toggleAccordion('sec-tujuan')">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-map-location-dot text-blue-600"></i> 3. Maksud, Tempat & Waktu</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-[10px]" id="icon-sec-tujuan"></i>
+          </div>
+          <div id="sec-tujuan" class="p-3.5 space-y-2.5 text-xs">
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Maksud Perjalanan Dinas:</label>
+              <textarea id="maksudPerjalanan" rows="3" class="w-full border border-slate-200 rounded-lg p-2" placeholder="Uraikan tujuan kedinasan secara rinci..."></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Tempat Berangkat:</label>
+                <input type="text" id="tempatBerangkat" class="w-full border border-slate-200 rounded-lg p-2" value="Sentani, Kab. Jayapura">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Tempat Tujuan:</label>
+                <input type="text" id="tempatTujuan" class="w-full border border-slate-200 rounded-lg p-2" placeholder="Dinas Pendidikan Kab. Jayapura">
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Tgl Berangkat:</label>
+                <input type="date" id="tanggalBerangkat" onchange="calcDuration()" class="w-full border border-slate-200 rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Tgl Kembali:</label>
+                <input type="date" id="tanggalKembali" onchange="calcDuration()" class="w-full border border-slate-200 rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Lama (Hari):</label>
+                <input type="number" id="lamaHari" min="1" class="w-full border border-slate-200 rounded-lg p-2" value="1">
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Alat Angkut / Transportasi:</label>
+              <input type="text" id="alatAngkut" class="w-full border border-slate-200 rounded-lg p-2" placeholder="Kendaraan Roda Dua / Mobil Dinas">
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordion 4: Rincian Biaya -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-50 px-3.5 py-2.5 font-bold text-xs text-slate-800 flex items-center justify-between cursor-pointer" onclick="toggleAccordion('sec-biaya')">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-money-bill-wave text-blue-600"></i> 4. Rincian Biaya & Kuitansi</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-[10px]" id="icon-sec-biaya"></i>
+          </div>
+          <div id="sec-biaya" class="p-3.5 space-y-2.5 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Uang Harian / Hari (Rp):</label>
+                <input type="number" id="uangHarian" oninput="renderLive()" class="w-full border border-slate-200 rounded-lg p-2 font-mono" value="180000">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Transportasi PP (Rp):</label>
+                <input type="number" id="biayaTransport" oninput="renderLive()" class="w-full border border-slate-200 rounded-lg p-2 font-mono" value="150000">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Penginapan / Malam (Rp):</label>
+                <input type="number" id="biayaPenginapan" oninput="renderLive()" class="w-full border border-slate-200 rounded-lg p-2 font-mono" value="0">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Biaya Riil / Lainnya (Rp):</label>
+                <input type="number" id="biayaLainnya" oninput="renderLive()" class="w-full border border-slate-200 rounded-lg p-2 font-mono" value="50000">
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium mb-1">Keterangan Biaya Lainnya:</label>
+              <input type="text" id="keteranganBiayaLainnya" class="w-full border border-slate-200 rounded-lg p-2" placeholder="Fotokopi berkas & materai pelaporan">
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordion 5: Pejabat, Bendahara & Pejabat Tujuan -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-50 px-3.5 py-2.5 font-bold text-xs text-slate-800 flex items-center justify-between cursor-pointer" onclick="toggleAccordion('sec-pejabat')">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-signature text-blue-600"></i> 5. Pejabat & Penandatangan</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 text-[10px]" id="icon-sec-pejabat"></i>
+          </div>
+          <div id="sec-pejabat" class="p-3.5 space-y-3 text-xs">
+            <!-- Kepala Sekolah -->
+            <div class="bg-blue-50/50 p-2.5 rounded-lg border border-blue-100 space-y-1.5">
+              <span class="font-bold text-blue-900 block text-[11px]">Pemberi Perintah / Kepala Sekolah:</span>
+              <input type="text" id="pemberiPerintahNama" class="w-full border border-slate-200 rounded-lg p-1.5" value="Drs. Yohanis Wally, M.Pd.">
+              <input type="text" id="pemberiPerintahNip" class="w-full border border-slate-200 rounded-lg p-1.5 font-mono" value="19710412 199803 1 004">
+              <input type="text" id="pemberiPerintahJabatan" class="w-full border border-slate-200 rounded-lg p-1.5" value="Kepala Sekolah">
+            </div>
+
+            <!-- Bendahara -->
+            <div class="bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100 space-y-1.5">
+              <span class="font-bold text-emerald-900 block text-[11px]">Bendahara Pengeluaran / BOS:</span>
+              <input type="text" id="bendaharaNama" class="w-full border border-slate-200 rounded-lg p-1.5" value="Ruth Ohee, S.E.">
+              <input type="text" id="bendaharaNip" class="w-full border border-slate-200 rounded-lg p-1.5 font-mono" value="19820715 200801 2 011">
+            </div>
+
+            <!-- Pejabat Tujuan Lembar Belakang -->
+            <div class="bg-amber-50/50 p-2.5 rounded-lg border border-amber-100 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-amber-900 block text-[11px]">Pejabat Instansi Tujuan (Lembar II):</span>
+                <span class="text-[9px] text-amber-700 bg-amber-100/60 px-1.5 py-0.5 rounded">Opsional</span>
+              </div>
+              <input type="text" id="pejabatTujuanNama" class="w-full border border-slate-200 rounded-lg p-1.5" placeholder="Nama Pejabat Tujuan (misal: Eqberth C. Kopeuw, S.Pd., M.Pd.)">
+              <input type="text" id="pejabatTujuanNip" class="w-full border border-slate-200 rounded-lg p-1.5 font-mono" placeholder="NIP Pejabat Tujuan (misal: 19740510 199903 1 007)">
+              <input type="text" id="pejabatTujuanJabatan" class="w-full border border-slate-200 rounded-lg p-1.5" placeholder="Jabatan (misal: Kepala Dinas Pendidikan Kab. Jayapura)">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow-sm flex items-center justify-center gap-2">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan ke Google Sheets
+        </button>
+      </form>
+    </section>
+
+    <!-- PANEL KANAN: PREVIEW DOKUMEN SIAP CETAK -->
+    <section class="lg:col-span-7 flex flex-col items-center">
+      
+      <!-- STATUS NOTIFIKASI -->
+      <div id="status-toast" class="no-print hidden w-full mb-3 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between shadow-sm transition">
+        <span id="status-text">Notifikasi</span>
+        <button onclick="hideToast()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- KERTAS CETAK AREA -->
+      <div id="print-container" class="w-full space-y-8 print:space-y-0">
+        
+        <!-- HALAMAN 1: SURAT TUGAS (SPT) -->
+        <div id="doc-spt" class="document-page bg-white p-8 sm:p-10 shadow-lg border border-slate-200 font-serif text-[10.5pt] leading-relaxed mx-auto max-w-[215mm]">
+          <!-- Kop Surat -->
+          <div class="kop-surat-element"></div>
+          
+          <div class="text-center mb-5">
+            <h3 class="text-base sm:text-lg font-bold underline uppercase tracking-wider">Surat Perintah Tugas</h3>
+            <p class="text-xs sm:text-sm mt-0.5">Nomor: <span class="val-nomorSurat">094/045/SMPN7/2026</span></p>
+          </div>
+
+          <div class="flex flex-row mb-3 text-justify">
+            <div class="w-28 flex-shrink-0 font-bold">Dasar</div>
+            <div class="w-4 flex-shrink-0 text-center">:</div>
+            <div class="flex-grow">
+              Dokumen Pelaksanaan Anggaran (<span class="val-bebanAnggaran">DPA BOS Reguler</span>) SMP Negeri 7 Sentani Tahun Anggaran <span class="val-tahun">2026</span>.
+            </div>
+          </div>
+
+          <div class="text-center my-4">
+            <h3 class="text-sm sm:text-base font-bold uppercase tracking-widest">MEMERINTAHKAN :</h3>
+          </div>
+
+          <div class="flex flex-row mb-3">
+            <div class="w-28 flex-shrink-0 font-bold">Kepada</div>
+            <div class="w-4 flex-shrink-0 text-center">:</div>
+            <div class="flex-grow">
+              <table class="w-full">
+                <tbody>
+                  <tr>
+                    <td class="w-44 py-1">Nama</td>
+                    <td class="w-4 text-center">:</td>
+                    <td class="font-bold py-1 val-pegawaiNama">Maikel Wally, S.Pd., Gr.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1">NIP</td>
+                    <td class="text-center">:</td>
+                    <td class="py-1 val-pegawaiNip">19880521 201104 1 002</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1">Pangkat / Gol. Ruang</td>
+                    <td class="text-center">:</td>
+                    <td class="py-1 val-pegawaiPangkatGolongan">Penata Muda Tk. I / III/b</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1">Jabatan</td>
+                    <td class="text-center">:</td>
+                    <td class="py-1 val-pegawaiJabatan">Guru Ahli Pertama / Operator Dapodik SMP Negeri 7 Sentani</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex flex-row mt-3">
+            <div class="w-28 flex-shrink-0 font-bold">Untuk</div>
+            <div class="w-4 flex-shrink-0 text-center">:</div>
+            <div class="flex-grow">
+              <ol class="list-decimal pl-5 text-justify space-y-1.5">
+                <li class="pl-1">
+                  Melaksanakan perjalanan dinas dalam rangka: <span class="font-semibold val-maksudPerjalanan">Konsultasi dan sinkronisasi data Dapodik...</span>
+                </li>
+                <li class="pl-1">
+                  Tujuan ke <span class="font-semibold val-tempatTujuan">Dinas Pendidikan Kab. Jayapura</span> selama <span class="font-semibold val-lamaHari">1</span> hari, terhitung mulai tanggal <span class="font-semibold val-tanggalBerangkat">18 September 2026</span> sampai dengan tanggal <span class="font-semibold val-tanggalKembali">18 September 2026</span>.
+                </li>
+                <li class="pl-1">
+                  Transportasi yang digunakan: <span class="font-semibold val-alatAngkut">Kendaraan Roda Dua / Mobil Dinas</span>.
+                </li>
+                <li class="pl-1">
+                  Setelah selesai melaksanakan tugas dinas tersebut, diwajibkan untuk segera membuat dan menyerahkan laporan tertulis kepada Kepala Sekolah.
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <p class="text-justify indent-8 leading-relaxed">
+              Demikian Surat Perintah Tugas ini diberikan kepada yang bersangkutan untuk dilaksanakan dengan penuh rasa tanggung jawab dan dedikasi.
+            </p>
+          </div>
+
+          <!-- Tanda Tangan Kepala Sekolah -->
+          <div class="flex justify-end mt-8 print:mt-6">
+            <div class="text-center w-72">
+              <p>Ditetapkan di : Sentani</p>
+              <p class="mb-2">Pada tanggal : <span class="val-tanggalSurat">15 September 2026</span></p>
+              <p class="font-bold val-pemberiPerintahJabatan">Kepala Sekolah,</p>
+              <div class="h-16 flex items-center justify-center text-xs text-gray-300 italic print:text-transparent">
+                (Tanda Tangan & Cap Dinas)
+              </div>
+              <p class="font-bold underline text-[11pt] val-pemberiPerintahNama">Drs. Yohanis Wally, M.Pd.</p>
+              <p class="text-[10pt]">NIP. <span class="val-pemberiPerintahNip">19710412 199803 1 004</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HALAMAN 2: SPPD LEMBAR 1 (DEPAN) -->
+        <div id="doc-sppd1" class="document-page bg-white p-8 sm:p-10 shadow-lg border border-slate-200 font-serif text-[10pt] leading-tight mx-auto max-w-[215mm]">
+          <!-- Kop Surat -->
+          <div class="kop-surat-element"></div>
+
+          <div class="text-right text-[9.5pt] mb-2 italic">
+            <p>Lembar Ke : I (Pertama)</p>
+            <p>Kode No : .....................</p>
+          </div>
+
+          <div class="text-center mb-3.5">
+            <h3 class="text-base font-bold underline uppercase tracking-wider">Surat Perintah Perjalanan Dinas</h3>
+            <p class="text-xs sm:text-sm font-semibold tracking-wide">( S P P D )</p>
+            <p class="text-xs mt-0.5">Nomor: <span class="val-nomorSurat">094/045/SMPN7/2026</span></p>
+          </div>
+
+          <table class="w-full border-collapse border border-black mb-4 text-[9.5pt]">
+            <tbody>
+              <tr>
+                <td class="border border-black px-2 py-1.5 w-8 text-center align-top font-semibold">1</td>
+                <td class="border border-black px-2 py-1.5 w-[42%] align-top">Pejabat berwenang yang memberi perintah</td>
+                <td class="border border-black px-2 py-1.5 font-bold align-top val-pemberiPerintahJabatan">Kepala Sekolah</td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top font-semibold">2</td>
+                <td class="border border-black px-2 py-1.5 align-top">Nama Pegawai yang diperintahkan</td>
+                <td class="border border-black px-2 py-1.5 font-bold align-top val-pegawaiNama">Maikel Wally, S.Pd., Gr.</td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top font-semibold">3</td>
+                <td class="border border-black px-2 py-1.5 align-top">
+                  a. Pangkat dan Golongan menurut PP No. 6 Tahun 2008<br>
+                  b. Jabatan / Instansi<br>
+                  c. Tingkat menurut peraturan perjalanan dinas
+                </td>
+                <td class="border border-black px-2 py-1.5 align-top space-y-0.5">
+                  <p>a. <span class="val-pegawaiPangkatGolongan">Penata Muda Tk. I / III/b</span></p>
+                  <p>b. <span class="val-pegawaiJabatan">Guru</span> / SMP Negeri 7 Sentani</p>
+                  <p>c. Tingkat C / Standar Pegawai</p>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top font-semibold">4</td>
+                <td class="border border-black px-2 py-1.5 align-top">Maksud Perjalanan Dinas</td>
+                <td class="border border-black px-2 py-1.5 align-top leading-relaxed val-maksudPerjalanan">Konsultasi dan sinkronisasi data Dapodik...</td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top font-semibold">5</td>
+                <td class="border border-black px-2 py-1.5 align-top">Alat angkut yang dipergunakan</td>
+                <td class="border border-black px-2 py-1.5 align-top val-alatAngkut">Kendaraan Roda Dua / Mobil Dinas</td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top font-semibold">6</td>
+                <td class="border border-black px-2 py-1.5 align-top">
+                  a. Tempat berangkat<br>
+                  b. Tempat tujuan
+                </td>
+                <td class="border border-black px-2 py-1.5 align-top space-y-0.5">
+                  <p>a. <span class="val-tempatBerangkat">Sentani, Kab. Jayapura</span></p>
+                  <p>b. <span class="val-tempatTujuan">Dinas Pendidikan Kab. Jayapura</span></p>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top font-semibold">7</td>
+                <td class="border border-black px-2 py-1.5 align-top">
+                  a. Lamanya perjalanan dinas<br>
+                  b. Tanggal berangkat<br>
+                  c. Tanggal harus kembali / tiba di tempat baru
+                </td>
+                <td class="border border-black px-2 py-1.5 align-top space-y-0.5">
+                  <p>a. <span class="val-lamaHari">1</span> Hari</p>
+                  <p>b. <span class="val-tanggalBerangkat">18 September 2026</span></p>
+                  <p>c. <span class="val-tanggalKembali">18 September 2026</span></p>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top font-semibold">8</td>
+                <td class="border border-black px-2 py-1.5 align-top">Pengikut: Nama / Tanggal Lahir / Keterangan</td>
+                <td class="border border-black px-2 py-1.5 align-top italic text-gray-600">-</td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top font-semibold">9</td>
+                <td class="border border-black px-2 py-1.5 align-top">
+                  Pembebanan Anggaran<br>
+                  a. Instansi<br>
+                  b. Mata Anggaran / Akun
+                </td>
+                <td class="border border-black px-2 py-1.5 align-top space-y-0.5">
+                  <p>a. SMP Negeri 7 Sentani, Kab. Jayapura</p>
+                  <p>b. <span class="val-bebanAnggaran">DPA BOS Reguler</span></p>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top font-semibold">10</td>
+                <td class="border border-black px-2 py-1.5 align-top">Keterangan lain-lain</td>
+                <td class="border border-black px-2 py-1.5 align-top">Surat Perintah Tugas terlampir.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="flex justify-end mt-4 print:mt-3">
+            <div class="text-left w-72 text-[9.5pt]">
+              <p>Dikeluarkan di : Sentani</p>
+              <p class="mb-1.5 underline underline-offset-2">Pada Tanggal : <span class="val-tanggalSurat">15 September 2026</span></p>
+              <p class="font-normal val-pemberiPerintahJabatan">Kepala Sekolah,</p>
+              <div class="h-16 flex items-center justify-center text-xs text-gray-300 italic print:text-transparent">
+                (Tanda Tangan & Cap Dinas)
+              </div>
+              <p class="font-bold underline text-[10.5pt] val-pemberiPerintahNama">Drs. Yohanis Wally, M.Pd.</p>
+              <p>NIP. <span class="val-pemberiPerintahNip">19710412 199803 1 004</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HALAMAN 3: SPPD LEMBAR 2 (BELAKANG) -->
+        <div id="doc-sppd2" class="document-page bg-white p-8 sm:p-10 shadow-lg border border-slate-200 font-serif text-[9pt] leading-tight mx-auto max-w-[215mm]">
+          <div class="flex justify-between items-center mb-2.5 pb-1 border-b border-gray-400">
+            <span class="font-bold text-[9.5pt] uppercase">Lembar II</span>
+            <span class="text-[8.5pt] italic">Lampiran SPPD No: <span class="val-nomorSurat">094/045/SMPN7/2026</span></span>
+          </div>
+
+          <table class="w-full border-collapse border border-black text-[9pt]">
+            <tbody>
+              <!-- Row 1 -->
+              <tr>
+                <td class="border border-black p-2.5 w-1/2 align-top h-[5.0cm]">
+                  <div class="flex"><span class="font-bold text-[9.5pt]">I.</span></div>
+                </td>
+                <td class="border border-black p-2.5 w-1/2 align-top h-[5.0cm]">
+                  <div class="flex h-full flex-col justify-between">
+                    <div>
+                      <table class="w-full text-[8.5pt]">
+                        <tbody>
+                          <tr>
+                            <td class="w-24 py-0.5">Berangkat dari</td>
+                            <td class="w-2 py-0.5">:</td>
+                            <td class="font-semibold py-0.5 val-tempatBerangkat">Sentani, Kab. Jayapura</td>
+                          </tr>
+                          <tr>
+                            <td class="py-0.5">Ke</td>
+                            <td class="py-0.5">:</td>
+                            <td class="font-semibold py-0.5 val-tempatTujuan">Dinas Pendidikan</td>
+                          </tr>
+                          <tr>
+                            <td class="py-0.5">Pada tanggal</td>
+                            <td class="py-0.5">:</td>
+                            <td class="py-0.5 val-tanggalBerangkat">18 September 2026</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="text-center mt-1">
+                      <p class="text-[8pt] val-pemberiPerintahJabatan">Kepala Sekolah,</p>
+                      <div class="h-12 flex items-center justify-center text-[8pt] text-gray-300 italic print:text-transparent">
+                        (Tanda Tangan & Cap Dinas)
+                      </div>
+                      <p class="font-bold underline text-[9pt] val-pemberiPerintahNama">Drs. Yohanis Wally, M.Pd.</p>
+                      <p class="text-[8pt]">NIP. <span class="val-pemberiPerintahNip">19710412 199803 1 004</span></p>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 2: Tiba & Berangkat di Tujuan -->
+              <tr>
+                <td class="border border-black p-2.5 w-1/2 align-top h-[5.0cm]">
+                  <div class="flex h-full flex-col justify-between">
+                    <div class="flex">
+                      <span class="w-5 font-bold flex-shrink-0 text-[9.5pt]">II.</span>
+                      <div class="flex-1">
+                        <table class="w-full text-[8.5pt]">
+                          <tbody>
+                            <tr>
+                              <td class="w-24 py-0.5">Tiba di</td>
+                              <td class="w-2 py-0.5">:</td>
+                              <td class="font-semibold py-0.5 val-tempatTujuan">Dinas Pendidikan</td>
+                            </tr>
+                            <tr>
+                              <td class="py-0.5">Pada tanggal</td>
+                              <td class="py-0.5">:</td>
+                              <td class="py-0.5 val-tanggalBerangkat">18 September 2026</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="text-center mt-1">
+                      <p class="text-[8pt] val-pejabatTujuanJabatan">Kepala Instansi / Pejabat Yang Dituju</p>
+                      <div class="h-12 flex items-center justify-center text-[8pt] text-gray-300 italic print:text-transparent">
+                        (Tanda Tangan & Cap Instansi Tujuan)
+                      </div>
+                      <p class="font-bold underline text-[9pt] val-pejabatTujuanNama">......................................................</p>
+                      <p class="text-[8pt] val-pejabatTujuanNip">NIP. ...............................................</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="border border-black p-2.5 w-1/2 align-top h-[5.0cm]">
+                  <div class="flex h-full flex-col justify-between">
+                    <div class="flex">
+                      <span class="w-5 flex-shrink-0 invisible"></span>
+                      <div class="flex-1">
+                        <table class="w-full text-[8.5pt]">
+                          <tbody>
+                            <tr>
+                              <td class="w-24 py-0.5">Berangkat dari</td>
+                              <td class="w-2 py-0.5">:</td>
+                              <td class="font-semibold py-0.5 val-tempatTujuan">Dinas Pendidikan</td>
+                            </tr>
+                            <tr>
+                              <td class="py-0.5">Ke</td>
+                              <td class="py-0.5">:</td>
+                              <td class="font-semibold py-0.5 val-tempatBerangkat">Sentani, Kab. Jayapura</td>
+                            </tr>
+                            <tr>
+                              <td class="py-0.5">Pada tanggal</td>
+                              <td class="py-0.5">:</td>
+                              <td class="py-0.5 val-tanggalKembali">18 September 2026</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="text-center mt-1">
+                      <p class="text-[8pt] val-pejabatTujuanJabatan">Kepala Instansi / Pejabat Yang Dituju</p>
+                      <div class="h-12 flex items-center justify-center text-[8pt] text-gray-300 italic print:text-transparent">
+                        (Tanda Tangan & Cap)
+                      </div>
+                      <p class="font-bold underline text-[9pt] val-pejabatTujuanNama">......................................................</p>
+                      <p class="text-[8pt] val-pejabatTujuanNip">NIP. ...............................................</p>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 3: Transit / Lanjutan -->
+              <tr>
+                <td class="border border-black p-2.5 w-1/2 align-top h-[4.5cm]">
+                  <div class="flex h-full flex-col justify-between">
+                    <div class="flex">
+                      <span class="w-5 font-bold flex-shrink-0 text-[9.5pt]">III.</span>
+                      <div class="flex-1">
+                        <table class="w-full text-[8.5pt]">
+                          <tbody>
+                            <tr>
+                              <td class="w-24 py-0.5">Tiba di</td>
+                              <td class="w-2 py-0.5">:</td>
+                              <td class="py-0.5">...................................</td>
+                            </tr>
+                            <tr>
+                              <td class="py-0.5">Pada tanggal</td>
+                              <td class="py-0.5">:</td>
+                              <td class="py-0.5">...................................</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="text-center mt-1">
+                      <p class="text-[8pt]">Kepala Instansi / Pejabat Yang Dituju</p>
+                      <div class="h-10"></div>
+                      <p class="font-bold underline text-[9pt]">......................................................</p>
+                      <p class="text-[8pt]">NIP. ...............................................</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="border border-black p-2.5 w-1/2 align-top h-[4.5cm]">
+                  <div class="flex h-full flex-col justify-between">
+                    <div class="flex">
+                      <span class="w-5 flex-shrink-0 invisible"></span>
+                      <div class="flex-1">
+                        <table class="w-full text-[8.5pt]">
+                          <tbody>
+                            <tr>
+                              <td class="w-24 py-0.5">Berangkat dari</td>
+                              <td class="w-2 py-0.5">:</td>
+                              <td class="py-0.5">...................................</td>
+                            </tr>
+                            <tr>
+                              <td class="py-0.5">Ke</td>
+                              <td class="py-0.5">:</td>
+                              <td class="py-0.5">...................................</td>
+                            </tr>
+                            <tr>
+                              <td class="py-0.5">Pada tanggal</td>
+                              <td class="py-0.5">:</td>
+                              <td class="py-0.5">...................................</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="text-center mt-1">
+                      <p class="text-[8pt]">Kepala Instansi / Pejabat Yang Dituju</p>
+                      <div class="h-10"></div>
+                      <p class="font-bold underline text-[9pt]">......................................................</p>
+                      <p class="text-[8pt]">NIP. ...............................................</p>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 4: Pengesahan Kembali di Tempat Asal -->
+              <tr>
+                <td class="border border-black p-2.5 w-1/2 align-top h-[4.8cm]">
+                  <div class="flex h-full flex-col justify-between">
+                    <div class="flex">
+                      <span class="w-5 font-bold flex-shrink-0 text-[9.5pt]">IV.</span>
+                      <div class="flex-1">
+                        <table class="w-full text-[8.5pt]">
+                          <tbody>
+                            <tr>
+                              <td class="w-24 py-0.5">Tiba kembali di</td>
+                              <td class="w-2 py-0.5">:</td>
+                              <td class="font-semibold py-0.5 val-tempatBerangkat">Sentani, Kab. Jayapura</td>
+                            </tr>
+                            <tr>
+                              <td class="py-0.5">Pada tanggal</td>
+                              <td class="py-0.5">:</td>
+                              <td class="py-0.5 val-tanggalKembali">18 September 2026</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="text-center mt-1">
+                      <p class="text-[8pt] val-pemberiPerintahJabatan">Kepala Sekolah,</p>
+                      <div class="h-10 flex items-center justify-center text-[8pt] text-gray-300 italic print:text-transparent">
+                        (Tanda Tangan & Cap Dinas)
+                      </div>
+                      <p class="font-bold underline text-[9pt] val-pemberiPerintahNama">Drs. Yohanis Wally, M.Pd.</p>
+                      <p class="text-[8pt]">NIP. <span class="val-pemberiPerintahNip">19710412 199803 1 004</span></p>
+                    </div>
+                  </div>
+                </td>
+                <td class="border border-black p-2.5 w-1/2 align-top h-[4.8cm]">
+                  <div class="text-justify leading-relaxed text-[8pt]">
+                    <p class="font-semibold mb-1">PENGESAHAN :</p>
+                    <p>
+                      Telah diperiksa dengan keterangan bahwa perjalanan tersebut di atas benar-benar dilakukan atas perintahnya dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.
+                    </p>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 5: Catatan Perhatian -->
+              <tr>
+                <td colSpan="2" class="border border-black p-2 text-[7.5pt] text-justify bg-gray-50 print:bg-transparent">
+                  <p class="font-bold uppercase">V. Catatan Lain-Lain & Perhatian :</p>
+                  <p class="mt-0.5">
+                    Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang mengesahkan tanggal berangkat/tiba serta bendaharawan bertanggung jawab berdasarkan peraturan keuangan negara, apabila negara menderita rugi akibat kesalahan, kelalaian, dan kealpaannya (PP No. 6 Tahun 2008 & Peraturan Terkait).
+                  </p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- HALAMAN 4: RINCIAN BIAYA & KUITANSI -->
+        <div id="doc-rincian" class="document-page bg-white p-8 sm:p-10 shadow-lg border border-slate-200 font-serif text-[10pt] leading-relaxed mx-auto max-w-[215mm]">
+          <!-- Kop Surat -->
+          <div class="kop-surat-element"></div>
+
+          <div class="text-center mb-4">
+            <h3 class="text-base font-bold underline uppercase tracking-wider">Rincian Biaya Perjalanan Dinas</h3>
+            <p class="text-xs mt-0.5">Lampiran SPPD Nomor: <span class="val-nomorSurat">094/045/SMPN7/2026</span></p>
+            <p class="text-xs">Tanggal: <span class="val-tanggalSurat">15 September 2026</span></p>
+          </div>
+
+          <div class="mb-5 text-[10pt] leading-normal bg-gray-50 print:bg-transparent p-3 rounded border border-gray-200 print:border-none">
+            <table class="w-full">
+              <tbody>
+                <tr>
+                  <td class="w-48 py-0.5">Nama Pegawai</td>
+                  <td class="w-4 text-center">:</td>
+                  <td class="font-bold val-pegawaiNama">Maikel Wally, S.Pd., Gr.</td>
+                </tr>
+                <tr>
+                  <td class="py-0.5">NIP</td>
+                  <td class="text-center">:</td>
+                  <td class="val-pegawaiNip">19880521 201104 1 002</td>
+                </tr>
+                <tr>
+                  <td class="py-0.5">Pangkat / Golongan</td>
+                  <td class="text-center">:</td>
+                  <td class="val-pegawaiPangkatGolongan">Penata Muda Tk. I / III/b</td>
+                </tr>
+                <tr>
+                  <td class="py-0.5">Maksud Perjalanan</td>
+                  <td class="text-center">:</td>
+                  <td class="leading-snug val-maksudPerjalanan">Konsultasi dan sinkronisasi data Dapodik...</td>
+                </tr>
+                <tr>
+                  <td class="py-0.5">Tempat Tujuan</td>
+                  <td class="text-center">:</td>
+                  <td class="font-semibold val-tempatTujuan">Dinas Pendidikan</td>
+                </tr>
+                <tr>
+                  <td class="py-0.5">Lamanya Perjalanan</td>
+                  <td class="text-center">:</td>
+                  <td><span class="val-lamaHari">1</span> Hari (<span class="val-tanggalBerangkat">18 September 2026</span> s/d <span class="val-tanggalKembali">18 September 2026</span>)</td>
+                </tr>
+                <tr>
+                  <td class="py-0.5">Mata Anggaran</td>
+                  <td class="text-center">:</td>
+                  <td class="val-bebanAnggaran">DPA BOS Reguler</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <table class="w-full border-collapse border border-black mb-3 text-[9pt]">
+            <thead>
+              <tr class="bg-gray-100 font-bold text-center">
+                <th class="border border-black px-2 py-1 w-10">No</th>
+                <th class="border border-black px-2 py-1 text-left">Perincian Biaya</th>
+                <th class="border border-black px-2 py-1 w-40 text-right">Jumlah (Rp)</th>
+                <th class="border border-black px-2 py-1 w-32 text-center">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top">1</td>
+                <td class="border border-black px-2 py-1.5 align-top">
+                  <div class="font-semibold">Uang Harian / Uang Saku</div>
+                  <div class="text-xs text-gray-600 italic">
+                    <span class="val-lamaHari">1</span> Hari x <span class="val-uangHarianSatuan">Rp 180.000</span>
+                  </div>
+                </td>
+                <td class="border border-black px-2 py-1.5 text-right align-top font-mono font-medium val-totalUangHarian">Rp 180.000</td>
+                <td class="border border-black px-2 py-1.5 text-center align-top text-xs">Standar Biaya Masukan</td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top">2</td>
+                <td class="border border-black px-2 py-1.5 align-top">
+                  <div class="font-semibold">Biaya Transportasi PP</div>
+                  <div class="text-xs text-gray-600 italic val-alatAngkut">Kendaraan Roda Dua</div>
+                </td>
+                <td class="border border-black px-2 py-1.5 text-right align-top font-mono font-medium val-biayaTransport">Rp 150.000</td>
+                <td class="border border-black px-2 py-1.5 text-center align-top text-xs">Tiket / BBM / Sewa</td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top">3</td>
+                <td class="border border-black px-2 py-1.5 align-top">
+                  <div class="font-semibold">Biaya Penginapan / Hotel</div>
+                  <div class="text-xs text-gray-600 italic val-ketPenginapan">Tidak menginap (PP)</div>
+                </td>
+                <td class="border border-black px-2 py-1.5 text-right align-top font-mono font-medium val-totalPenginapan">Rp 0</td>
+                <td class="border border-black px-2 py-1.5 text-center align-top text-xs">Kuitansi / Bill Hotel</td>
+              </tr>
+              <tr>
+                <td class="border border-black px-2 py-1.5 text-center align-top">4</td>
+                <td class="border border-black px-2 py-1.5 align-top">
+                  <div class="font-semibold">Biaya Riil / Lain-lain</div>
+                  <div class="text-xs text-gray-600 italic val-keteranganBiayaLainnya">Fotokopi berkas & materai</div>
+                </td>
+                <td class="border border-black px-2 py-1.5 text-right align-top font-mono font-medium val-biayaLainnya">Rp 50.000</td>
+                <td class="border border-black px-2 py-1.5 text-center align-top text-xs">Daftar Pengeluaran Riil</td>
+              </tr>
+              <tr class="bg-gray-50 font-bold">
+                <td colSpan="2" class="border border-black px-3 py-1.5 text-right uppercase">Jumlah Total</td>
+                <td class="border border-black px-2 py-1.5 text-right font-mono text-[9.5pt] val-totalBiaya">Rp 380.000</td>
+                <td class="border border-black px-2 py-1.5 text-center">Lunas</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="mb-5 p-2 bg-gray-50 print:bg-transparent border border-black text-xs font-serif italic">
+            <span class="font-bold not-italic">Terbilang : </span>
+            <span class="font-semibold val-terbilang">Tiga Ratus Delapan Puluh Ribu Rupiah</span>
+          </div>
+
+          <!-- Tanda Tangan 3 Pihak: Bendahara, Yang Menerima, Mengetahui Kepala Sekolah -->
+          <div class="grid grid-cols-2 gap-4 mt-6 text-[9.5pt]">
+            <div class="text-center">
+              <p>Telah dibayarkan sejumlah :</p>
+              <p class="font-bold font-mono val-totalBiaya">Rp 380.000</p>
+              <p class="mt-2">Bendahara Pengeluaran,</p>
+              <div class="h-14 flex items-center justify-center text-xs text-gray-300 italic print:text-transparent">
+                (Tanda Tangan & Cap)
+              </div>
+              <p class="font-bold underline val-bendaharaNama">Ruth Ohee, S.E.</p>
+              <p class="text-[9pt]">NIP. <span class="val-bendaharaNip">19820715 200801 2 011</span></p>
+            </div>
+
+            <div class="text-center">
+              <p>Sentani, <span class="val-tanggalSurat">15 September 2026</span></p>
+              <p>Telah menerima jumlah uang sebesar :</p>
+              <p class="font-bold font-mono val-totalBiaya">Rp 380.000</p>
+              <p class="mt-2">Yang Menerima,</p>
+              <div class="h-14 flex items-center justify-center text-xs text-gray-300 italic print:text-transparent">
+                (Tanda Tangan Penerima)
+              </div>
+              <p class="font-bold underline val-pegawaiNama">Maikel Wally, S.Pd., Gr.</p>
+              <p class="text-[9pt]">NIP. <span class="val-pegawaiNip">19880521 201104 1 002</span></p>
+            </div>
+          </div>
+
+          <!-- Mengetahui Kepala Sekolah di Bawah Tengah -->
+          <div class="mt-6 text-center text-[9.5pt] flex flex-col items-center">
+            <p>Mengetahui / Menyetujui :</p>
+            <p class="font-bold val-pemberiPerintahJabatan">Kepala Sekolah,</p>
+            <div class="h-14 flex items-center justify-center text-xs text-gray-300 italic print:text-transparent">
+              (Tanda Tangan & Cap Dinas)
+            </div>
+            <p class="font-bold underline val-pemberiPerintahNama">Drs. Yohanis Wally, M.Pd.</p>
+            <p class="text-[9pt]">NIP. <span class="val-pemberiPerintahNip">19710412 199803 1 004</span></p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- JAVASCRIPT LOGIC CLIENT APPS SCRIPT -->
+  <script>
+    // State aplikasi
+    let currentRecord = null;
+    let sppdList = [];
+    let activeTab = 'all';
+
+    // SVG Kop Surat Standar SMP Negeri 7 Sentani
+    const KOP_HTML = `
+      <div class="flex flex-row items-center justify-between border-b-4 border-double border-black pb-3 mb-6">
+        <!-- Logo Pemda Jayapura -->
+        <div class="w-24 h-24 flex-shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 100 120" width="80" height="96">
+            <defs>
+              <linearGradient id="gShield" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f8fafc" />
+                <stop offset="100%" stop-color="#e2e8f0" />
+              </linearGradient>
+            </defs>
+            <path d="M 10 15 Q 50 5 90 15 L 85 80 Q 50 115 15 80 Z" fill="url(#gShield)" stroke="#1e3a8a" stroke-width="3"/>
+            <path d="M 18 20 Q 50 12 82 20 L 80 32 Q 50 24 20 32 Z" fill="#eab308" stroke="#854d0e" stroke-width="1"/>
+            <text x="50" y="27" font-size="6.5" font-family="Arial, sans-serif" font-weight="bold" fill="#1e293b" text-anchor="middle">KAB. JAYAPURA</text>
+            <circle cx="50" cy="55" r="22" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+            <path d="M 45 42 Q 55 35 60 48 Q 50 52 46 62 Q 40 68 35 60 Q 42 55 45 42 Z" fill="#facc15" stroke="#ca8a04" stroke-width="0.8"/>
+            <polygon points="50,34 52,38 56,38 53,41 54,45 50,42 46,45 47,41 44,38 48,38" fill="#eab308"/>
+            <rect x="25" y="90" width="50" height="12" rx="3" fill="#dc2626" stroke="#991b1b" stroke-width="1"/>
+            <text x="50" y="99" font-size="6" font-family="Arial, sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">KENAMBAI UMBAL</text>
+          </svg>
+        </div>
+        <!-- Teks Kop Surat -->
+        <div class="flex-1 flex flex-col items-center justify-center text-center px-2 leading-[1.2]">
+          <h2 class="text-sm sm:text-base md:text-lg font-bold uppercase tracking-wider text-black font-serif">Pemerintah Kabupaten Jayapura</h2>
+          <h1 class="text-base sm:text-lg md:text-xl font-bold uppercase tracking-wide text-black font-serif">Dinas Pendidikan</h1>
+          <h1 class="text-lg sm:text-xl md:text-2xl font-black uppercase tracking-tight text-black font-serif">SMP Negeri 7 Sentani</h1>
+          <p class="text-[9pt] sm:text-[10pt] text-black mt-1 font-serif">Alamat: Jl. Kemiri, Sentani, Kec. Sentani, Kabupaten Jayapura, Papua 99352</p>
+          <p class="text-[8.5pt] sm:text-[9pt] text-gray-700 font-serif">Email: smpn7sentani.kabjayapura@gmail.com | NPSN: 60301017</p>
+        </div>
+        <!-- Logo Tut Wuri / Sekolah -->
+        <div class="w-24 h-24 flex-shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 100 120" width="80" height="96">
+            <polygon points="50,8 92,32 78,88 22,88 8,32" fill="#1d4ed8" stroke="#172554" stroke-width="2.5"/>
+            <polygon points="50,14 86,36 74,83 26,83 14,36" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+            <path d="M 50 35 L 50 68" stroke="#b91c1c" stroke-width="3"/>
+            <path d="M 50 42 Q 68 45 74 62 Q 62 60 50 56 Z" fill="#dc2626"/>
+            <path d="M 50 42 Q 32 45 26 62 Q 38 60 50 56 Z" fill="#dc2626"/>
+            <rect x="18" y="92" width="64" height="14" rx="3" fill="#1e3a8a" stroke="#172554" stroke-width="1"/>
+            <text x="50" y="102" font-size="6.5" font-family="Arial, sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">SMPN 7 SENTANI</text>
+          </svg>
+        </div>
+      </div>
+    `;
+
+    // Pasang Kop Surat ke semua halaman
+    document.querySelectorAll('.kop-surat-element').forEach(el => el.innerHTML = KOP_HTML);
+
+    // Initial Load
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchSppdList();
+      bindInputListeners();
+    });
+
+    function toggleAccordion(id) {
+      const el = document.getElementById(id);
+      const icon = document.getElementById('icon-' + id);
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        if (icon) icon.className = "fa-solid fa-chevron-up text-slate-400 text-[10px]";
+      } else {
+        el.classList.add('hidden');
+        if (icon) icon.className = "fa-solid fa-chevron-down text-slate-400 text-[10px]";
+      }
+    }
+
+    // Format Rupiah
+    function formatCurrency(n) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+    }
+
+    // Format Tanggal Indonesia
+    function formatDate(str) {
+      if (!str) return '..........................';
+      try {
+        const d = new Date(str);
+        if (isNaN(d.getTime())) return str;
+        return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+      } catch (e) {
+        return str;
+      }
+    }
+
+    // Terbilang Rupiah
+    function terbilang(n) {
+      if (isNaN(n) || n === 0) return 'Nol rupiah';
+      const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+      function convert(x) {
+        if (x < 12) return satuan[x];
+        if (x < 20) return convert(x - 10) + ' Belas';
+        if (x < 100) return convert(Math.floor(x / 10)) + ' Puluh' + (x % 10 !== 0 ? ' ' + satuan[x % 10] : '');
+        if (x < 200) return 'Seratus' + (x - 100 !== 0 ? ' ' + convert(x - 100) : '');
+        if (x < 1000) return convert(Math.floor(x / 100)) + ' Ratus' + (x % 100 !== 0 ? ' ' + convert(x % 100) : '');
+        if (x < 2000) return 'Seribu' + (x - 1000 !== 0 ? ' ' + convert(x - 1000) : '');
+        if (x < 1000000) return convert(Math.floor(x / 1000)) + ' Ribu' + (x % 1000 !== 0 ? ' ' + convert(x % 1000) : '');
+        if (x < 1000000000) return convert(Math.floor(x / 1000000)) + ' Juta' + (x % 1000000 !== 0 ? ' ' + convert(x % 1000000) : '');
+        return convert(Math.floor(x / 1000000000)) + ' Milyar' + (x % 1000000000 !== 0 ? ' ' + convert(x % 1000000000) : '');
+      }
+      return convert(Math.floor(Math.abs(n))) + ' Rupiah';
+    }
+
+    // Ambil data dari server Apps Script
+    function fetchSppdList() {
+      showToast('Sedang memuat data dari Google Sheets...', 'info');
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(data => {
+            sppdList = data || [];
+            updateSelectDropdown();
+            if (sppdList.length > 0) {
+              setFormData(sppdList[0]);
+            }
+            showToast('Data berhasil dimuat dari Google Sheets!', 'success');
+          })
+          .withFailureHandler(err => {
+            showToast('Gagal memuat: ' + err.message, 'error');
+            useFallbackSample();
+          })
+          .getSppdList();
+      } else {
+        // Fallback saat pengujian lokal
+        useFallbackSample();
+      }
+    }
+
+    function useFallbackSample() {
+      const sample = {
+        id: 'sppd-001',
+        nomorSurat: '094/045/SMPN7/2026',
+        tanggalSurat: '2026-09-15',
+        pemberiPerintahNama: 'Drs. Yohanis Wally, M.Pd.',
+        pemberiPerintahNip: '19710412 199803 1 004',
+        pemberiPerintahJabatan: 'Kepala Sekolah',
+        pegawaiNama: 'Maikel Wally, S.Pd., Gr.',
+        pegawaiNip: '19880521 201104 1 002',
+        pegawaiPangkatGolongan: 'Penata Muda Tk. I / III/b',
+        pegawaiJabatan: 'Guru Ahli Pertama / Operator Dapodik',
+        maksudPerjalanan: 'Konsultasi dan sinkronisasi data Dapodik serta verifikasi usulan BOS Kinerja ke Kantor Dinas Pendidikan Kabupaten Jayapura',
+        alatAngkut: 'Kendaraan Roda Dua / Mobil Dinas',
+        tempatBerangkat: 'Sentani, Kab. Jayapura',
+        tempatTujuan: 'Dinas Pendidikan Kab. Jayapura',
+        tanggalBerangkat: '2026-09-18',
+        tanggalKembali: '2026-09-18',
+        lamaHari: 1,
+        bebanAnggaran: 'DPA BOS Reguler SMP Negeri 7 Sentani',
+        mataAnggaran: '5.1.02.04.01.0001',
+        uangHarian: 180000,
+        biayaTransport: 150000,
+        biayaPenginapan: 0,
+        biayaLainnya: 50000,
+        keteranganBiayaLainnya: 'Fotokopi berkas & materai pelaporan',
+        bendaharaNama: 'Ruth Ohee, S.E.',
+        bendaharaNip: '19820715 200801 2 011',
+        pejabatTujuanNama: 'Eqberth C. Kopeuw, S.Pd., M.Pd.',
+        pejabatTujuanNip: '19740510 199903 1 007',
+        pejabatTujuanJabatan: 'Kepala Dinas Pendidikan Kab. Jayapura'
+      };
+      sppdList = [sample];
+      updateSelectDropdown();
+      setFormData(sample);
+      showToast('Menggunakan data sampel aktif.', 'info');
+    }
+
+    function updateSelectDropdown() {
+      const sel = document.getElementById('select-sppd-record');
+      sel.innerHTML = '';
+      sppdList.forEach(rec => {
+        const opt = document.createElement('option');
+        opt.value = rec.id;
+        opt.textContent = `${rec.nomorSurat || 'Tanpa No'} - ${rec.pegawaiNama || 'Tanpa Nama'} (${rec.tempatTujuan || '-'})`;
+        sel.appendChild(opt);
+      });
+      if (currentRecord) sel.value = currentRecord.id;
+    }
+
+    function onSelectRecord(id) {
+      const rec = sppdList.find(r => r.id === id);
+      if (rec) setFormData(rec);
+    }
+
+    function setFormData(data) {
+      currentRecord = { ...data };
+      const fields = [
+        'nomorSurat', 'tanggalSurat', 'bebanAnggaran', 'mataAnggaran',
+        'pegawaiNama', 'pegawaiNip', 'pegawaiPangkatGolongan', 'pegawaiJabatan',
+        'maksudPerjalanan', 'tempatBerangkat', 'tempatTujuan',
+        'tanggalBerangkat', 'tanggalKembali', 'lamaHari', 'alatAngkut',
+        'uangHarian', 'biayaTransport', 'biayaPenginapan', 'biayaLainnya',
+        'keteranganBiayaLainnya', 'pemberiPerintahNama', 'pemberiPerintahNip',
+        'pemberiPerintahJabatan', 'bendaharaNama', 'bendaharaNip',
+        'pejabatTujuanNama', 'pejabatTujuanNip', 'pejabatTujuanJabatan'
+      ];
+
+      fields.forEach(f => {
+        const input = document.getElementById(f);
+        if (input) input.value = data[f] !== undefined ? data[f] : '';
+      });
+
+      renderLive();
+    }
+
+    function getFormData() {
+      return {
+        id: currentRecord ? currentRecord.id : 'sppd-' + Date.now(),
+        nomorSurat: document.getElementById('nomorSurat').value,
+        tanggalSurat: document.getElementById('tanggalSurat').value,
+        bebanAnggaran: document.getElementById('bebanAnggaran').value,
+        mataAnggaran: document.getElementById('mataAnggaran').value,
+        pegawaiNama: document.getElementById('pegawaiNama').value,
+        pegawaiNip: document.getElementById('pegawaiNip').value,
+        pegawaiPangkatGolongan: document.getElementById('pegawaiPangkatGolongan').value,
+        pegawaiJabatan: document.getElementById('pegawaiJabatan').value,
+        maksudPerjalanan: document.getElementById('maksudPerjalanan').value,
+        tempatBerangkat: document.getElementById('tempatBerangkat').value,
+        tempatTujuan: document.getElementById('tempatTujuan').value,
+        tanggalBerangkat: document.getElementById('tanggalBerangkat').value,
+        tanggalKembali: document.getElementById('tanggalKembali').value,
+        lamaHari: Number(document.getElementById('lamaHari').value) || 1,
+        alatAngkut: document.getElementById('alatAngkut').value,
+        uangHarian: Number(document.getElementById('uangHarian').value) || 0,
+        biayaTransport: Number(document.getElementById('biayaTransport').value) || 0,
+        biayaPenginapan: Number(document.getElementById('biayaPenginapan').value) || 0,
+        biayaLainnya: Number(document.getElementById('biayaLainnya').value) || 0,
+        keteranganBiayaLainnya: document.getElementById('keteranganBiayaLainnya').value,
+        pemberiPerintahNama: document.getElementById('pemberiPerintahNama').value,
+        pemberiPerintahNip: document.getElementById('pemberiPerintahNip').value,
+        pemberiPerintahJabatan: document.getElementById('pemberiPerintahJabatan').value,
+        bendaharaNama: document.getElementById('bendaharaNama').value,
+        bendaharaNip: document.getElementById('bendaharaNip').value,
+        pejabatTujuanNama: document.getElementById('pejabatTujuanNama').value,
+        pejabatTujuanNip: document.getElementById('pejabatTujuanNip').value,
+        pejabatTujuanJabatan: document.getElementById('pejabatTujuanJabatan').value
+      };
+    }
+
+    function bindInputListeners() {
+      const inputs = document.querySelectorAll('#sppd-form input, #sppd-form textarea');
+      inputs.forEach(inp => {
+        inp.addEventListener('input', renderLive);
+      });
+    }
+
+    function calcDuration() {
+      const b = document.getElementById('tanggalBerangkat').value;
+      const k = document.getElementById('tanggalKembali').value;
+      if (b && k) {
+        const d1 = new Date(b);
+        const d2 = new Date(k);
+        const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+        if (diff > 0) {
+          document.getElementById('lamaHari').value = diff;
+        }
+      }
+      renderLive();
+    }
+
+    function renderLive() {
+      const d = getFormData();
+      const lama = d.lamaHari || 1;
+      const totalUangHarian = (d.uangHarian || 0) * lama;
+      const malam = lama > 1 ? lama - 1 : 0;
+      const totalPenginapan = (d.biayaPenginapan || 0) * malam;
+      const totalBiaya = totalUangHarian + (d.biayaTransport || 0) + totalPenginapan + (d.biayaLainnya || 0);
+
+      const tahun = d.tanggalSurat ? new Date(d.tanggalSurat).getFullYear() : 2026;
+
+      // Update semua placeholder di preview cetak
+      updateAll('.val-nomorSurat', d.nomorSurat || '094/    /SMPN7/2026');
+      updateAll('.val-tanggalSurat', formatDate(d.tanggalSurat));
+      updateAll('.val-bebanAnggaran', d.bebanAnggaran || 'DPA BOS Reguler');
+      updateAll('.val-tahun', tahun);
+      updateAll('.val-pegawaiNama', d.pegawaiNama || '...........................................');
+      updateAll('.val-pegawaiNip', d.pegawaiNip ? d.pegawaiNip : '- (Non-PNS / P3K)');
+      updateAll('.val-pegawaiPangkatGolongan', d.pegawaiPangkatGolongan || '...........................................');
+      updateAll('.val-pegawaiJabatan', d.pegawaiJabatan || 'Staff');
+      updateAll('.val-maksudPerjalanan', d.maksudPerjalanan || '................................................................');
+      updateAll('.val-tempatBerangkat', d.tempatBerangkat || 'Sentani, Kab. Jayapura');
+      updateAll('.val-tempatTujuan', d.tempatTujuan || '..........................');
+      updateAll('.val-tanggalBerangkat', formatDate(d.tanggalBerangkat));
+      updateAll('.val-tanggalKembali', formatDate(d.tanggalKembali));
+      updateAll('.val-lamaHari', lama);
+      updateAll('.val-alatAngkut', d.alatAngkut || 'Kendaraan Darat / Umum');
+      
+      updateAll('.val-pemberiPerintahNama', d.pemberiPerintahNama || '...........................................');
+      updateAll('.val-pemberiPerintahNip', d.pemberiPerintahNip || '...........................................');
+      updateAll('.val-pemberiPerintahJabatan', d.pemberiPerintahJabatan || 'Kepala Sekolah');
+      updateAll('.val-bendaharaNama', d.bendaharaNama || '...........................................');
+      updateAll('.val-bendaharaNip', d.bendaharaNip || '...........................................');
+
+      // Pejabat Tujuan Belakang
+      updateAll('.val-pejabatTujuanJabatan', d.pejabatTujuanJabatan || 'Kepala Instansi / Pejabat Yang Dituju');
+      updateAll('.val-pejabatTujuanNama', d.pejabatTujuanNama || '......................................................');
+      updateAll('.val-pejabatTujuanNip', d.pejabatTujuanNip ? (d.pejabatTujuanNip.startsWith('NIP') ? d.pejabatTujuanNip : `NIP. ${d.pejabatTujuanNip}`) : 'NIP. ...............................................');
+
+      // Nilai Kuitansi
+      updateAll('.val-uangHarianSatuan', formatCurrency(d.uangHarian));
+      updateAll('.val-totalUangHarian', formatCurrency(totalUangHarian));
+      updateAll('.val-biayaTransport', formatCurrency(d.biayaTransport));
+      updateAll('.val-ketPenginapan', malam > 0 ? `${malam} Malam x ${formatCurrency(d.biayaPenginapan)}` : 'Tidak menginap (PP)');
+      updateAll('.val-totalPenginapan', formatCurrency(totalPenginapan));
+      updateAll('.val-biayaLainnya', formatCurrency(d.biayaLainnya));
+      updateAll('.val-keteranganBiayaLainnya', d.keteranganBiayaLainnya || 'Biaya Riil Pengeluaran');
+      updateAll('.val-totalBiaya', formatCurrency(totalBiaya));
+      updateAll('.val-terbilang', terbilang(totalBiaya));
+    }
+
+    function updateAll(selector, val) {
+      document.querySelectorAll(selector).forEach(el => el.textContent = val);
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const pages = ['spt', 'sppd1', 'sppd2', 'rincian'];
+      
+      // Styling tombol tab
+      ['all', 'spt', 'sppd1', 'sppd2', 'rincian'].forEach(t => {
+        const btn = document.getElementById('tab-btn-' + t);
+        if (t === tab) {
+          btn.className = "flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-blue-600 text-white transition text-center";
+        } else {
+          btn.className = "flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition text-center";
+        }
+      });
+
+      // Show/Hide Page
+      pages.forEach(p => {
+        const el = document.getElementById('doc-' + p);
+        if (tab === 'all' || tab === p) {
+          el.style.display = 'block';
+        } else {
+          el.style.display = 'none';
+        }
+      });
+    }
+
+    function printCurrentView() {
+      window.print();
+    }
+
+    function createNewRecord() {
+      const newRec = {
+        id: 'sppd-' + Date.now(),
+        nomorSurat: '094/' + String(sppdList.length + 1).padStart(3, '0') + '/SMPN7/2026',
+        tanggalSurat: new Date().toISOString().split('T')[0],
+        bebanAnggaran: 'DPA BOS Reguler SMP Negeri 7 Sentani',
+        mataAnggaran: '5.1.02.04.01.0001',
+        pegawaiNama: '',
+        pegawaiNip: '',
+        pegawaiPangkatGolongan: '',
+        pegawaiJabatan: 'Guru',
+        maksudPerjalanan: '',
+        tempatBerangkat: 'Sentani, Kab. Jayapura',
+        tempatTujuan: '',
+        tanggalBerangkat: new Date().toISOString().split('T')[0],
+        tanggalKembali: new Date().toISOString().split('T')[0],
+        lamaHari: 1,
+        alatAngkut: 'Kendaraan Darat / Umum',
+        uangHarian: 180000,
+        biayaTransport: 150000,
+        biayaPenginapan: 0,
+        biayaLainnya: 0,
+        keteranganBiayaLainnya: '',
+        pemberiPerintahNama: 'Drs. Yohanis Wally, M.Pd.',
+        pemberiPerintahNip: '19710412 199803 1 004',
+        pemberiPerintahJabatan: 'Kepala Sekolah',
+        bendaharaNama: 'Ruth Ohee, S.E.',
+        bendaharaNip: '19820715 200801 2 011',
+        pejabatTujuanNama: '',
+        pejabatTujuanNip: '',
+        pejabatTujuanJabatan: 'Kepala Instansi / Pejabat Yang Dituju'
+      };
+
+      sppdList.unshift(newRec);
+      updateSelectDropdown();
+      setFormData(newRec);
+      showToast('Formulir baru siap diisi. Silakan isi lalu klik "Simpan ke Sheets".', 'info');
+    }
+
+    function saveCurrentRecord() {
+      const data = getFormData();
+      showToast('Menyimpan data ke Google Sheets...', 'info');
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res.success) {
+              const idx = sppdList.findIndex(r => r.id === data.id);
+              if (idx >= 0) sppdList[idx] = data;
+              else sppdList.unshift(data);
+              updateSelectDropdown();
+              showToast(res.message, 'success');
+            } else {
+              showToast('Gagal: ' + res.message, 'error');
+            }
+          })
+          .withFailureHandler(err => {
+            showToast('Gagal koneksi Sheets: ' + err.message, 'error');
+          })
+          .saveSppd(data);
+      } else {
+        // Fallback simulator lokal
+        const idx = sppdList.findIndex(r => r.id === data.id);
+        if (idx >= 0) sppdList[idx] = data;
+        else sppdList.unshift(data);
+        updateSelectDropdown();
+        showToast('Tersimpan di sesi browser (Hubungkan ke Apps Script untuk autosave ke Google Sheet).', 'success');
+      }
+    }
+
+    function deleteCurrentRecord() {
+      if (!currentRecord) return;
+      if (!confirm('Yakin ingin menghapus dokumen SPPD ini?')) return;
+
+      showToast('Menghapus dari Google Sheets...', 'info');
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => {
+            sppdList = sppdList.filter(r => r.id !== currentRecord.id);
+            updateSelectDropdown();
+            if (sppdList.length > 0) setFormData(sppdList[0]);
+            else createNewRecord();
+            showToast(res.message, 'success');
+          })
+          .withFailureHandler(err => {
+            showToast('Gagal menghapus: ' + err.message, 'error');
+          })
+          .deleteSppd(currentRecord.id);
+      } else {
+        sppdList = sppdList.filter(r => r.id !== currentRecord.id);
+        updateSelectDropdown();
+        if (sppdList.length > 0) setFormData(sppdList[0]);
+        else createNewRecord();
+        showToast('Data dihapus dari memori lokal.', 'info');
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const toast = document.getElementById('status-toast');
+      const text = document.getElementById('status-text');
+      text.textContent = msg;
+      
+      toast.className = 'no-print w-full mb-3 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between shadow-sm transition ';
+      if (type === 'success') {
+        toast.className += 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+      } else if (type === 'error') {
+        toast.className += 'bg-rose-100 text-rose-800 border border-rose-300';
+      } else {
+        toast.className += 'bg-blue-100 text-blue-800 border border-blue-300';
+      }
+      toast.classList.remove('hidden');
+
+      setTimeout(() => {
+        if (!toast.classList.contains('hidden')) {
+          toast.classList.add('hidden');
+        }
+      }, 5000);
+    }
+
+    function hideToast() {
+      document.getElementById('status-toast').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

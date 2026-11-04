@@ -19,7 +19,8 @@ import {
   CheckCircle2,
   Calendar,
   Sparkles,
-  Info
+  Info,
+  Code2
 } from 'lucide-react';
 import { SppdData, DocumentType, PaperSize } from './types';
 import { initialSppdRecords, LOGO_PEMDA_JAYAPURA, LOGO_SEKOLAH_SMPN7 } from './data/defaultData';
@@ -29,6 +30,7 @@ import { SuratPerjalananDinasBelakang } from './components/SuratPerjalananDinasB
 import { RincianBiaya } from './components/RincianBiaya';
 import { PrintAllDocuments } from './components/PrintAllDocuments';
 import { DataUploadModal } from './components/DataUploadModal';
+import { AppsScriptModal } from './components/AppsScriptModal';
 import { formatCurrency, formatDate } from './utils';
 
 const STORAGE_KEY = 'sppd_smpn7_records_v1';
@@ -64,6 +66,9 @@ export default function App() {
 
   // Upload Modal State
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+
+  // Apps Script Code Modal State
+  const [isAppsScriptModalOpen, setIsAppsScriptModalOpen] = useState(false);
 
   // Active Notification Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -170,6 +175,9 @@ export default function App() {
       biayaLainnya: 0,
       bendaharaNama: 'Ruth Ohee, S.E.',
       bendaharaNip: '19820715 200801 2 011',
+      pejabatTujuanNama: '',
+      pejabatTujuanNip: '',
+      pejabatTujuanJabatan: 'Kepala Instansi / Pejabat Yang Dituju',
       logoPemda: LOGO_PEMDA_JAYAPURA,
       logoSekolah: LOGO_SEKOLAH_SMPN7
     };
@@ -261,6 +269,8 @@ export default function App() {
       'Biaya Transport': r.biayaTransport,
       'Biaya Penginapan': r.biayaPenginapan,
       'Biaya Lainnya': r.biayaLainnya,
+      'Pejabat Tujuan': r.pejabatTujuanNama || '',
+      'NIP Pejabat Tujuan': r.pejabatTujuanNip || '',
       'Total Biaya': (r.uangHarian * r.lamaHari) + r.biayaTransport + (r.biayaPenginapan * (r.lamaHari > 1 ? r.lamaHari - 1 : 0)) + r.biayaLainnya
     }));
 
@@ -376,6 +386,17 @@ export default function App() {
             >
               <Download className="w-4 h-4 text-blue-200" />
               <span className="hidden sm:inline">Export Rekap</span>
+            </button>
+
+            {/* Apps Script (Code.gs & Index.html) Button */}
+            <button 
+              type="button"
+              onClick={() => setIsAppsScriptModalOpen(true)}
+              className="bg-emerald-600/90 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-xs font-semibold shadow-xs flex items-center space-x-1.5 transition-all border border-emerald-400/40"
+              title="Lihat & Salin Kode Google Apps Script (Code.gs & Index.html)"
+            >
+              <Code2 className="w-4 h-4 text-emerald-200" />
+              <span>Apps Script</span>
             </button>
 
             {/* Cetak / PDF Button */}
@@ -881,6 +902,58 @@ export default function App() {
                     className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-mono" 
                   />
                 </div>
+
+                <div className="pt-2 border-t border-slate-200">
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-semibold text-blue-900">
+                      Kepala Instansi / Pejabat Yang Dituju
+                    </label>
+                    <span className="text-[10px] text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded font-medium border border-blue-200">
+                      Lembar II Belakang
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-slate-500 mb-2 leading-normal">
+                    Kosongkan jika ingin tanda tangan & cap basah manual di lokasi (tercetak garis titik-titik).
+                  </p>
+                  <div className="space-y-1.5">
+                    <div>
+                      <span className="text-[10px] text-slate-500 block mb-0.5">Nama Pejabat Yang Dituju:</span>
+                      <input 
+                        type="text" 
+                        id="input-pejabat-tujuan-nama"
+                        name="pejabatTujuanNama" 
+                        value={currentRecord.pejabatTujuanNama || ''} 
+                        onChange={handleInputChange} 
+                        placeholder="Contoh: Eqberth C. Kopeuw, S.Pd., M.Pd." 
+                        className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:border-blue-600 focus:ring-1 focus:ring-blue-600" 
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-500 block mb-0.5">NIP Pejabat Yang Dituju:</span>
+                      <input 
+                        type="text" 
+                        id="input-pejabat-tujuan-nip"
+                        name="pejabatTujuanNip" 
+                        value={currentRecord.pejabatTujuanNip || ''} 
+                        onChange={handleInputChange} 
+                        placeholder="Contoh: 19740510 199903 1 007" 
+                        className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-mono focus:border-blue-600 focus:ring-1 focus:ring-blue-600" 
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-500 block mb-0.5">Jabatan Instansi Tujuan:</span>
+                      <input 
+                        type="text" 
+                        id="input-pejabat-tujuan-jabatan"
+                        name="pejabatTujuanJabatan" 
+                        value={currentRecord.pejabatTujuanJabatan || ''} 
+                        onChange={handleInputChange} 
+                        placeholder="Kepala Instansi / Pejabat Yang Dituju" 
+                        className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:border-blue-600 focus:ring-1 focus:ring-blue-600" 
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
             </section>
 
@@ -995,6 +1068,12 @@ export default function App() {
         onClose={() => setIsUploadModalOpen(false)}
         onImportData={handleImportData}
         currentRecordsCount={records.length}
+      />
+
+      {/* Google Apps Script (Code.gs & Index.html) Modal */}
+      <AppsScriptModal 
+        isOpen={isAppsScriptModalOpen}
+        onClose={() => setIsAppsScriptModalOpen(false)}
       />
 
     </div>
