@@ -100,9 +100,7 @@ export const SuratTugas: React.FC<Props> = ({ data, paperSize = 'F4' }) => {
           <p>Ditetapkan di : Sentani</p>
           <p className="mb-2">Pada tanggal : {formatDate(data.tanggalSurat)}</p>
           <p className="font-bold">{data.pemberiPerintahJabatan},</p>
-          <div className="h-16 flex items-center justify-center text-xs text-gray-300 italic print:text-transparent">
-            (Tanda Tangan & Cap Dinas)
-          </div>
+          <div className="h-16"></div>
           <p className="font-bold underline text-[11pt]">{data.pemberiPerintahNama || '...........................................'}</p>
           <p className="text-[10pt]">NIP. {data.pemberiPerintahNip || '...........................................'}</p>
         </div>

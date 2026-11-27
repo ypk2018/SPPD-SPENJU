@@ -164,9 +164,7 @@ export const RincianBiaya: React.FC<Props> = ({ data, paperSize = 'F4' }) => {
             <p>Setuju dibayar,</p>
             <p className="font-bold">{data.pemberiPerintahJabatan}</p>
           </div>
-          <div className="text-xs text-gray-300 italic print:text-transparent">
-            (Tanda Tangan & Cap)
-          </div>
+          <div className="h-12"></div>
           <div>
             <p className="font-bold underline text-[9.5pt]">{data.pemberiPerintahNama || '...........................................'}</p>
             <p className="text-[8.5pt]">NIP. {data.pemberiPerintahNip || '...........................................'}</p>
@@ -179,9 +177,7 @@ export const RincianBiaya: React.FC<Props> = ({ data, paperSize = 'F4' }) => {
             <p>Lunas dibayar tgl {formatDate(data.tanggalSurat)}</p>
             <p className="font-bold">Bendahara Pengeluaran,</p>
           </div>
-          <div className="text-xs text-gray-300 italic print:text-transparent">
-            (Tanda Tangan)
-          </div>
+          <div className="h-12"></div>
           <div>
             <p className="font-bold underline text-[9.5pt]">{data.bendaharaNama || 'Ruth Ohee, S.E.'}</p>
             <p className="text-[8.5pt]">NIP. {data.bendaharaNip || '19820715 200801 2 011'}</p>
@@ -194,9 +190,7 @@ export const RincianBiaya: React.FC<Props> = ({ data, paperSize = 'F4' }) => {
             <p>Sentani, {formatDate(data.tanggalSurat)}</p>
             <p className="font-bold">Yang Menerima,</p>
           </div>
-          <div className="text-xs text-gray-300 italic print:text-transparent">
-            (Tanda Tangan)
-          </div>
+          <div className="h-12"></div>
           <div>
             <p className="font-bold underline text-[9.5pt]">{data.pegawaiNama || '...........................................'}</p>
             <p className="text-[8.5pt]">NIP. {data.pegawaiNip ? data.pegawaiNip : '-'}</p>

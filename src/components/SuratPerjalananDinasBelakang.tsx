@@ -55,9 +55,7 @@ export const SuratPerjalananDinasBelakang: React.FC<Props> = ({ data, paperSize 
 
                 <div className="text-center mt-1">
                   <p className="text-[8pt]">{data.pemberiPerintahJabatan},</p>
-                  <div className="h-12 flex items-center justify-center text-[8pt] text-gray-300 italic print:text-transparent">
-                    (Tanda Tangan & Cap Dinas)
-                  </div>
+                  <div className="h-12"></div>
                   <p className="font-bold underline text-[9pt]">{data.pemberiPerintahNama}</p>
                   <p className="text-[8pt]">NIP. {data.pemberiPerintahNip}</p>
                 </div>
@@ -97,9 +95,7 @@ export const SuratPerjalananDinasBelakang: React.FC<Props> = ({ data, paperSize 
 
                 <div className="text-center mt-1">
                   <p className="text-[8pt]">{data.pejabatTujuanJabatan || 'Kepala Instansi / Pejabat Yang Dituju'}</p>
-                  <div className="h-12 flex items-center justify-center text-[8pt] text-gray-300 italic print:text-transparent">
-                    (Tanda Tangan & Cap Instansi Tujuan)
-                  </div>
+                  <div className="h-12"></div>
                   <p className="font-bold underline text-[9pt]">
                     {data.pejabatTujuanNama || '......................................................'}
                   </p>
@@ -140,9 +136,7 @@ export const SuratPerjalananDinasBelakang: React.FC<Props> = ({ data, paperSize 
 
                 <div className="text-center mt-1">
                   <p className="text-[8pt]">{data.pejabatTujuanJabatan || 'Kepala Instansi / Pejabat Yang Dituju'}</p>
-                  <div className="h-12 flex items-center justify-center text-[8pt] text-gray-300 italic print:text-transparent">
-                    (Tanda Tangan & Cap)
-                  </div>
+                  <div className="h-12"></div>
                   <p className="font-bold underline text-[9pt]">
                     {data.pejabatTujuanNama || '......................................................'}
                   </p>
@@ -262,9 +256,7 @@ export const SuratPerjalananDinasBelakang: React.FC<Props> = ({ data, paperSize 
 
                 <div className="text-center mt-1">
                   <p className="text-[8pt]">{data.pemberiPerintahJabatan},</p>
-                  <div className="h-12 flex items-center justify-center text-[8pt] text-gray-300 italic print:text-transparent">
-                    (Tanda Tangan & Cap Dinas)
-                  </div>
+                  <div className="h-12"></div>
                   <p className="font-bold underline text-[9pt]">{data.pemberiPerintahNama}</p>
                   <p className="text-[8pt]">NIP. {data.pemberiPerintahNip}</p>
                 </div>
